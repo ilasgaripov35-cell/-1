@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос о готовой еде и питании</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🍽️</text></svg>">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --secondary-color: #2ecc71;
+            --text-color: #2c3e50;
+            --light-gray: #f5f7fa;
+            --medium-gray: #e4edf5;
+            --dark-gray: #7f8c8d;
+            --white: #ffffff;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            --border-radius: 15px;
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--light-gray) 0%, var(--medium-gray) 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px 20px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+            font-size: clamp(24px, 4vw, 32px);
+        }
+        
+        .subtitle {
+            color: var(--dark-gray);
+            font-size: clamp(14px, 2.5vw, 16px);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .page {
+            display: none;
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .question-text {
+            font-size: clamp(16px, 3vw, 18px);
+            margin-bottom: 20px;
+            font-weight: 500;
+            color: var(--text-color);
+            line-height: 1.4;
+        }
+        
+        .options {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            margin-bottom: 10px;
+            padding: 14px 16px;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+            border-color: var(--primary-color);
+        }
+        
+        .option.selected {
+            background-color: #e1f5fe;
+            border-color: var(--primary-color);
+        }
+        
+        .checkbox-option {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .checkbox-option:hover {
+            background-color: #f8f9fa;
+            border-color: var(--primary-color);
+        }
+        
+        .checkbox-option input {
+            margin-right: 12px;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        
+        .checkbox-option label {
+            cursor: pointer;
+            line-height: 1.4;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+        
+        button {
+            padding: 14px 25px;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 16px;
+            font-weight: 500;
+            flex: 1;
+            min-height: 50px;
+        }
+        
+        button:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: right;
+            font-size: 14px;
+            color: var(--dark-gray);
+            margin-top: 5px;
+        }
+        
+        .stats {
+            background-color: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        .stats h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+        
+        .stat-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-question {
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+        
+        .stat-answers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .stat-answer {
+            background-color: #f1f1f1;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .stat-answer.selected {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--white);
+        }
+        
+        .thank-you {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .thank-you h2 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+            font-size: clamp(20px, 4vw, 28px);
+        }
+        
+        .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .note {
+            font-size: 14px;
+            color: var(--dark-gray);
+            margin-top: 5px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .container {
+                max-width: 100%;
+            }
+            
+            header {
+                padding: 20px 15px;
+                margin-bottom: 20px;
+            }
+            
+            .page {
+                padding: 20px 15px;
+                margin-bottom: 15px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            button {
+                width: 100%;
+                padding: 12px 20px;
+                min-height: 44px;
+            }
+            
+            .option, .checkbox-option {
+                padding: 12px 14px;
+            }
+            
+            .stats {
+                padding: 20px 15px;
+            }
+            
+            .thank-you {
+                padding: 30px 15px;
+            }
+            
+            .emoji {
+                font-size: 50px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 10px;
+            }
+            
+            .page {
+                padding: 15px 10px;
+            }
+            
+            .option, .checkbox-option {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+            
+            button {
+                font-size: 15px;
+                padding: 10px 15px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .stats {
+                padding: 15px 10px;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 900px;
+            }
+            
+            .page {
+                padding: 40px;
+            }
+            
+            header {
+                padding: 30px 25px;
+            }
+        }
+        
+        @media (min-height: 800px) {
+            .page {
+                min-height: 400px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        button:focus, .option:focus, .checkbox-option:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+        
+        .share-section {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .share-btn {
+            background: var(--secondary-color);
+            margin: 5px;
+        }
+        
+        .share-btn:hover {
+            background: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Опрос о готовой еде и питании</h1>
+            <p class="subtitle">Небольшой опрос займет совсем немного вашего времени!</p>
+            <p class="subtitle">Спасибо Вам за участие!</p>
+        </header>
+        
+        <div class="page active" id="welcome-page">
+            <h2>Добро пожаловать в опросник!</h2>
+            <p>Этот опрос поможет нам лучше понять ваши предпочтения в питании и отношении к готовой еде.</p>
+            <p>Опрос состоит из 10 вопросов, каждый на отдельной странице. Вы можете перемещаться между вопросами с помощью кнопок "Назад" и "Вперед".</p>
+            <div class="navigation">
+                <button id="start-survey">Начать опрос</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-1">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-1"></div>
+                </div>
+                <div class="progress-text">Вопрос 1 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 1</div>
+            <div class="question-text">Покупаете ли Вы готовую еду (в супермаркетах, магазинах у дома и т.д.)?</div>
+            <div class="options">
+                <div class="option" data-value="yes">Да</div>
+                <div class="option" data-value="no">Нет</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn" disabled>Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-2">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-2"></div>
+                </div>
+                <div class="progress-text">Вопрос 2 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 2</div>
+            <div class="question-text">Как часто Вы покупаете готовую еду?</div>
+            <div class="options">
+                <div class="option" data-value="daily">Почти каждый день</div>
+                <div class="option" data-value="3-times-week">2-3 раза в неделю</div>
+                <div class="option" data-value="weekly">Раз в неделю</div>
+                <div class="option" data-value="1-3-month">1-3 раза в месяц</div>
+                <div class="option" data-value="rarely">Реже, чем раз в месяц</div>
+                <div class="option" data-value="never">Никогда</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-3">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-3"></div>
+                </div>
+                <div class="progress-text">Вопрос 3 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 3</div>
+            <div class="question-text">Какие виды готовых блюд Вы предпочитаете покупать?</div>
+            <div class="options">
+                <div class="option" data-value="main-dishes">Основные блюда / гарниры, мясные/рыбные блюда</div>
+                <div class="option" data-value="salads">Салаты</div>
+                <div class="option" data-value="snacks">Закуски, выпечка</div>
+                <div class="option" data-value="sauces">Готовые заправки и соусы</div>
+                <div class="option" data-value="breakfast">Завтраки (каши, омлеты, мюсли)</div>
+                <div class="option" data-value="ethnic">Блюда национальной кухни (пицца, суши, вок и др.)</div>
+                <div class="option" data-value="desserts">Десерты и сладости</div>
+                <div class="option" data-value="diet">Диетическое питание (бульоны, смузи, детокс)</div>
+                <div class="option" data-value="other">Другие</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-4">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-4"></div>
+                </div>
+                <div class="progress-text">Вопрос 4 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 4</div>
+            <div class="question-text">Где Вы чаще всего покупаете готовую еду? (можно выбрать несколько вариантов)</div>
+            <div class="options">
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store1" name="store" value="supermarket">
+                    <label for="store1">Супермаркеты (Пятерочка, Перекресток)</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store2" name="store" value="magnit">
+                    <label for="store2">Магнит</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store3" name="store" value="lenta">
+                    <label for="store3">Лента</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store4" name="store" value="abv">
+                    <label for="store4">Азбука Вкуса</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store5" name="store" value="delivery">
+                    <label for="store5">Сервисы доставки (Delivery Club, Яндекс.Еда и аналоги)</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store6" name="store" value="specialty">
+                    <label for="store6">Специализированные магазины здорового питания</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="store7" name="store" value="other-stores">
+                    <label for="store7">Другие</label>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-5">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-5"></div>
+                </div>
+                <div class="progress-text">Вопрос 5 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 5</div>
+            <div class="question-text">Насколько Вам сложно самостоятельно составить сбалансированный рацион питания на день/неделю?</div>
+            <div class="options">
+                <div class="option" data-value="very-easy">Очень легко</div>
+                <div class="option" data-value="rather-easy">Скорее легко</div>
+                <div class="option" data-value="hard-to-say">Затрудняюсь ответить</div>
+                <div class="option" data-value="rather-hard">Скорее сложно</div>
+                <div class="option" data-value="very-hard">Очень сложно</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-6">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-6"></div>
+                </div>
+                <div class="progress-text">Вопрос 6 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 6</div>
+            <div class="question-text">Есть ли у Вас особенности здоровья или предпочтений, которые ограничивают выбор продуктов?</div>
+            <div class="options">
+                <div class="option" data-value="yes">Да</div>
+                <div class="option" data-value="no">Нет</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-7">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-7"></div>
+                </div>
+                <div class="progress-text">Вопрос 7 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 7</div>
+            <div class="question-text">Если «Да», стараетесь ли Вы учитывать эти особенности при выборе готовой еды?</div>
+            <div class="options">
+                <div class="option" data-value="always">Да, всегда</div>
+                <div class="option" data-value="sometimes">Стараюсь, но не всегда получается</div>
+                <div class="option" data-value="no">Нет, это затруднительно</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-8">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-8"></div>
+                </div>
+                <div class="progress-text">Вопрос 8 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 8</div>
+            <div class="question-text">Пользуетесь ли Вы биологически активными добавками (БАДы) или витаминно-минеральными комплексами?</div>
+            <div class="options">
+                <div class="option" data-value="regularly">Да, регулярно</div>
+                <div class="option" data-value="sometimes">Да, время от времени / курсами</div>
+                <div class="option" data-value="no">Нет</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-9">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-9"></div>
+                </div>
+                <div class="progress-text">Вопрос 9 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 9</div>
+            <div class="question-text">Как Вы считаете, насколько питание влияет на ваше самочувствие?</div>
+            <div class="options">
+                <div class="option" data-value="strongly">Влияет решающим образом</div>
+                <div class="option" data-value="significantly">Влияет значительно</div>
+                <div class="option" data-value="moderately">Влияет, но не сильно</div>
+                <div class="option" data-value="minimally">Практически не влияет</div>
+                <div class="option" data-value="hard-to-say">Затрудняюсь ответить</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Вперед</button>
+            </div>
+        </div>
+        
+        <div class="page" id="question-10">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress-10"></div>
+                </div>
+                <div class="progress-text">Вопрос 10 из 10</div>
+            </div>
+            <div class="question-number">Вопрос 10</div>
+            <div class="question-text">Хотели бы Вы получать персонализированные рекомендации по составлению своего рациона?</div>
+            <div class="options">
+                <div class="option" data-value="yes">Да, мне это интересно</div>
+                <div class="option" data-value="maybe">Возможно, я бы рассмотрел(а) такую возможность</div>
+                <div class="option" data-value="no">Нет, мне это не нужно</div>
+                <div class="option" data-value="hard-to-say">Затрудняюсь ответить</div>
+            </div>
+            <div class="navigation">
+                <button class="prev-btn">Назад</button>
+                <button class="next-btn">Завершить опрос</button>
+            </div>
+        </div>
+        
+        <div class="page" id="thank-you-page">
+            <div class="thank-you">
+                <div class="emoji">🎉</div>
+                <h2>Благодарим Вас за участие и время, уделенное опросу!</h2>
+                <p>Ваши ответы помогут нам лучше понять предпочтения в питании.</p>
+                <div class="navigation">
+                    <button id="view-stats">Просмотреть статистику</button>
+                </div>
+            </div>
+            <div class="share-section">
+                <h3>Поделитесь опросом с друзьями</h3>
+                <button class="share-btn" onclick="shareSurvey()">Поделиться ссылкой</button>
+            </div>
+        </div>
+        
+        <div class="page" id="stats-page">
+            <h1>Статистика опроса</h1>
+            <p>Общее количество участников: <span id="total-participants">0</span></p>
+            <div id="stats-container"></div>
+            <div class="navigation">
+                <button id="back-to-welcome">Вернуться к началу</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const surveyData = {
+            questions: [
+                {
+                    id: 1,
+                    text: "Покупаете ли Вы готовую еду (в супермаркетах, магазинах у дома и т.д.)?",
+                    options: [
+                        { value: "yes", text: "Да" },
+                        { value: "no", text: "Нет" }
+                    ]
+                },
+                {
+                    id: 2,
+                    text: "Как часто Вы покупаете готовую еду?",
+                    options: [
+                        { value: "daily", text: "Почти каждый день" },
+                        { value: "3-times-week", text: "2-3 раза в неделю" },
+                        { value: "weekly", text: "Раз в неделю" },
+                        { value: "1-3-month", text: "1-3 раза в месяц" },
+                        { value: "rarely", text: "Реже, чем раз в месяц" },
+                        { value: "never", text: "Никогда" }
+                    ]
+                },
+                {
+                    id: 3,
+                    text: "Какие виды готовых блюд Вы предпочитаете покупать?",
+                    options: [
+                        { value: "main-dishes", text: "Основные блюда / гарниры, мясные/рыбные блюда" },
+                        { value: "salads", text: "Салаты" },
+                        { value: "snacks", text: "Закуски, выпечка" },
+                        { value: "sauces", text: "Готовые заправки и соусы" },
+                        { value: "breakfast", text: "Завтраки (каши, омлеты, мюсли)" },
+                        { value: "ethnic", text: "Блюда национальной кухни (пицца, суши, вок и др.)" },
+                        { value: "desserts", text: "Десерты и сладости" },
+                        { value: "diet", text: "Диетическое питание (бульоны, смузи, детокс)" },
+                        { value: "other", text: "Другие" }
+                    ]
+                },
+                {
+                    id: 4,
+                    text: "Где Вы чаще всего покупаете готовую еду? (можно выбрать несколько вариантов)",
+                    options: [
+                        { value: "supermarket", text: "Супермаркеты (Пятерочка, Перекресток)" },
+                        { value: "magnit", text: "Магнит" },
+                        { value: "lenta", text: "Лента" },
+                        { value: "abv", text: "Азбука Вкуса" },
+                        { value: "delivery", text: "Сервисы доставки (Delivery Club, Яндекс.Еда и аналоги)" },
+                        { value: "specialty", text: "Специализированные магазины здорового питания" },
+                        { value: "other-stores", text: "Другие" }
+                    ],
+                    multiple: true
+                },
+                {
+                    id: 5,
+                    text: "Насколько Вам сложно самостоятельно составить сбалансированный рацион питания на день/неделю?",
+                    options: [
+                        { value: "very-easy", text: "Очень легко" },
+                        { value: "rather-easy", text: "Скорее легко" },
+                        { value: "hard-to-say", text: "Затрудняюсь ответить" },
+                        { value: "rather-hard", text: "Скорее сложно" },
+                        { value: "very-hard", text: "Очень сложно" }
+                    ]
+                },
+                {
+                    id: 6,
+                    text: "Есть ли у Вас особенности здоровья или предпочтений, которые ограничивают выбор продуктов?",
+                    options: [
+                        { value: "yes", text: "Да" },
+                        { value: "no", text: "Нет" }
+                    ]
+                },
+                {
+                    id: 7,
+                    text: "Если «Да», стараетесь ли Вы учитывать эти особенности при выборе готовой еды?",
+                    options: [
+                        { value: "always", text: "Да, всегда" },
+                        { value: "sometimes", text: "Стараюсь, но не всегда получается" },
+                        { value: "no", text: "Нет, это затруднительно" }
+                    ]
+                },
+                {
+                    id: 8,
+                    text: "Пользуетесь ли Вы биологически активными добавками (БАДы) или витаминно-минеральными комплексами?",
+                    options: [
+                        { value: "regularly", text: "Да, регулярно" },
+                        { value: "sometimes", text: "Да, время от времени / курсами" },
+                        { value: "no", text: "Нет" }
+                    ]
+                },
+                {
+                    id: 9,
+                    text: "Как Вы считаете, насколько питание влияет на ваше самочувствие?",
+                    options: [
+                        { value: "strongly", text: "Влияет решающим образом" },
+                        { value: "significantly", text: "Влияет значительно" },
+                        { value: "moderately", text: "Влияет, но не сильно" },
+                        { value: "minimally", text: "Практически не влияет" },
+                        { value: "hard-to-say", text: "Затрудняюсь ответить" }
+                    ]
+                },
+                {
+                    id: 10,
+                    text: "Хотели бы Вы получать персонализированные рекомендации по составлению своего рациона?",
+                    options: [
+                        { value: "yes", text: "Да, мне это интересно" },
+                        { value: "maybe", text: "Возможно, я бы рассмотрел(а) такую возможность" },
+                        { value: "no", text: "Нет, мне это не нужно" },
+                        { value: "hard-to-say", text: "Затрудняюсь ответить" }
+                    ]
+                }
+            ],
+            responses: [],
+            currentResponse: {}
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedResponses = localStorage.getItem('surveyResponses');
+            if (savedResponses) {
+                surveyData.responses = JSON.parse(savedResponses);
+            }
+            
+            surveyData.questions.forEach(question => {
+                if (question.multiple) {
+                    surveyData.currentResponse[question.id] = [];
+                } else {
+                    surveyData.currentResponse[question.id] = null;
+                }
+            });
+            
+            setupEventListeners();
+            updateStats();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('start-survey').addEventListener('click', function() {
+                showPage('question-1');
+                updateProgressBar(1);
+            });
+            
+            document.querySelectorAll('.next-btn').forEach(button => {
+                button.addEventListener('click', handleNext);
+            });
+            
+            document.querySelectorAll('.prev-btn').forEach(button => {
+                button.addEventListener('click', handlePrev);
+            });
+            
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = parseInt(this.closest('.page').id.split('-')[1]);
+                    const value = this.getAttribute('data-value');
+                    
+                    this.parentNode.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    this.classList.add('selected');
+                    surveyData.currentResponse[questionId] = value;
+                });
+            });
+            
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const questionId = parseInt(this.closest('.page').id.split('-')[1]);
+                    const value = this.value;
+                    
+                    if (this.checked) {
+                        if (!surveyData.currentResponse[questionId].includes(value)) {
+                            surveyData.currentResponse[questionId].push(value);
+                        }
+                    } else {
+                        const index = surveyData.currentResponse[questionId].indexOf(value);
+                        if (index > -1) {
+                            surveyData.currentResponse[questionId].splice(index, 1);
+                        }
+                    }
+                });
+            });
+            
+            document.getElementById('view-stats').addEventListener('click', function() {
+                saveResponse();
+                showPage('stats-page');
+                updateStats();
+            });
+            
+            document.getElementById('back-to-welcome').addEventListener('click', function() {
+                showPage('welcome-page');
+                resetSurvey();
+            });
+        }
+
+        function handleNext() {
+            const currentPage = document.querySelector('.page.active');
